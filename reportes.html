@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - Bar POS System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-100">
+    <!-- Sidebar -->
+    <div class="sidebar" x-data="{ isOpen: true }">
+        <!-- Contenido del sidebar -->
+    </div>
+
+    <!-- Main Content -->
+    <div class="ml-64 p-8" x-data="{
+        fechaInicio: '',
+        fechaFin: '',
+        ventasPorDia: {
+            labels: ['Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab', 'Dom'],
+            data: [1200, 1500, 1300, 1700, 2100, 2500, 2300]
+        },
+        ventasPorCategoria: {
+            labels: ['Cocteles', 'Cervezas', 'Licores', 'Bebidas', 'Comidas'],
+            data: [4500, 2800, 1900, 1200, 2600]
+        },
+        coctelesPopulares: {
+            labels: ['Mojito', 'Margarita', 'Cuba Libre', 'Piña Colada', 'Daiquiri'],
+            data: [45, 38, 35, 28, 25]
+        },
+        ventasRecientes: [
+            { fecha: '2024-01-20', mesa: 'Mesa 1', items: 4, total: 180.00 },
+            { fecha: '2024-01-20', mesa: 'Mesa 3', items: 6, total: 250.00 },
+            { fecha: '2024-01-19', mesa: 'Mesa 2', items: 3, total: 120.00 }
+        ],
+        initCharts() {
+            // Ventas por día
+            new Chart(
+                document.getElementById('ventasPorDia'),
+                {
+                    type: 'line',
+                    data: {
+                        labels: this.ventasPorDia.labels,
+                        datasets: [{
+                            label: 'Ventas ($)',
+                            data: this.ventasPorDia.data,
+                            borderColor: '#4F46E5',
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                }
+            );
+
+            // Ventas por categoría
+            new Chart(
+                document.getElementById('ventasPorCategoria'),
+                {
+                    type: 'bar',
+                    data: {
+                        labels: this.ventasPorCategoria.labels,
+                        datasets: [{
+                            label: 'Ventas ($)',
+                            data: this.ventasPorCategoria.data,
+                            backgroundColor: [
+                                '#4F46E5',
+                                '#10B981',
+                                '#8B5CF6',
+                                '#F59E0B',
+                                '#EF4444'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                }
+            );
+
+            // Cocteles más populares
+            new Chart(
+                document.getElementById('coctelesPopulares'),
+                {
+                    type: 'doughnut',
+                    data: {
+                        labels: this.coctelesPopulares.labels,
+                        datasets: [{
+                            data: this.coctelesPopulares.data,
+                            backgroundColor: [
+                                '#4F46E5',
+                                '#10B981',
+                                '#8B5CF6',
+                                '#F59E0B',
+                                '#EF4444'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                }
+            );
+        }
+    }" x-init="initCharts">
+        <!-- Navbar -->
+        <nav class="navbar mb-8 px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <button @click="isOpen = !isOpen" class="text-gray-500 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    <h2 class="ml-4 text-xl font-semibold text-gray-800">Reportes</h2>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div>
+                        <input type="date" x-model="fechaInicio" class="form-input">
+                    </div>
+                    <div>
+                        <input type="date" x-model="fechaFin" class="form-input">
+                    </div>
+                    <button class="btn-primary">
+                        Actualizar Reportes
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <main class="container mx-auto">
+            <!-- Resumen de Estadísticas -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Ventas Totales</h3>
+                    <p class="text-3xl font-bold text-indigo-600">$13,600</p>
+                    <p class="text-sm text-gray-500 mt-2">+15% vs mes anterior</p>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Pedidos</h3>
+                    <p class="text-3xl font-bold text-green-600">156</p>
+                    <p class="text-sm text-gray-500 mt-2">+8% vs mes anterior</p>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Ticket Promedio</h3>
+                    <p class="text-3xl font-bold text-purple-600">$87.18</p>
+                    <p class="text-sm text-gray-500 mt-2">+5% vs mes anterior</p>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Productos Vendidos</h3>
+                    <p class="text-3xl font-bold text-yellow-600">432</p>
+                    <p class="text-sm text-gray-500 mt-2">+12% vs mes anterior</p>
+                </div>
+            </div>
+
+            <!-- Gráficas -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Ventas por Día</h3>
+                    <div class="h-64">
+                        <canvas id="ventasPorDia"></canvas>
+                    </div>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Ventas por Categoría</h3>
+                    <div class="h-64">
+                        <canvas id="ventasPorCategoria"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Cocteles más Populares</h3>
+                    <div class="h-64">
+                        <canvas id="coctelesPopulares"></canvas>
+                    </div>
+                </div>
+
+                <div class="md:col-span-2">
+                    <div class="card">
+                        <div class="p-6">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">Ventas Recientes</h3>
+                            <div class="overflow-x-auto">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Mesa</th>
+                                            <th>Items</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="venta in ventasRecientes" :key="venta.fecha + venta.mesa">
+                                            <tr>
+                                                <td x-text="venta.fecha"></td>
+                                                <td x-text="venta.mesa"></td>
+                                                <td x-text="venta.items"></td>
+                                                <td x-text="'$' + venta.total.toFixed(2)"></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-end space-x-3">
+                        <button class="btn-secondary">
+                            Exportar Excel
+                        </button>
+                        <button class="btn-primary">
+                            Generar PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

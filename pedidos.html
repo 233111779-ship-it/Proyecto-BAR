@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos - Bar POS System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+        <style>
+            body { background-color: #000 !important; color: #fff !important; }
+            body .text-gray-800, body .text-gray-900 { color: #fff !important; }
+            .text-gray-600, .text-gray-500, .text-gray-400, .text-gray-700 { color: #ddd !important; }
+            .bg-gray-50 { background-color: #0b0b0b !important; }
+            .border-gray-200 { border-color: #333 !important; }
+            .card { background-color: #0b0b0b !important; color: #fff !important; }
+            .modal-container { background-color: #0b0b0b !important; color: #fff !important; }
+            a, a:visited { color: #9bd1ff !important; }
+            .btn-primary { background-color:#12e732; color:#fff; }
+            .btn-secondary { background-color: #197ee9; color: #fff; }
+            .modal-backdrop { background-color: rgba(0,0,0,0.6); }
+
+            /* Inputs/selects: texto negro para legibilidad dentro de cajas */
+            .form-input, input.form-input, select.form-input, textarea.form-input,
+            input[type="text"], input[type="time"], input[type="search"], select, textarea {
+                color: #000 !important;
+                background-color: #fff !important;
+                border-color: #cfcfcf !important;
+            }
+
+            /* Placeholder más claro pero visible */
+            .form-input::placeholder, input::placeholder, textarea::placeholder {
+                color: #6b6b6b !important;
+                opacity: 1 !important;
+            }
+
+            /* Si alguna caja usa la clase bg-gray-50 y debe seguir siendo oscura, no afecta a inputs explícitos arriba */
+            .bg-gray-50.form-input { background-color: #fff !important; }
+        </style>
+</head>
+<body class="bg-black">
+    <!-- Sidebar como en base.html -->
+    <div class="sidebar" x-data="{ isOpen: true }">
+        <!-- Contenido del sidebar -->
+    </div>
+
+    <!-- Main Content -->
+    <div class="ml-64 p-8" x-data="{
+        pedidos: [
+            { id: 1, mesa: 'Mesa 1', cliente: 'Johan Lucio', hora: '12:30', items: ['Mojito', 'Cuba Libre'], total: 150.00, estado: 'pendiente' },
+            { id: 2, mesa: 'Mesa 3', cliente: 'Eddi Rendon', hora: '13:05', items: ['Margarita x2', 'Nachos'], total: 280.50, estado: 'preparando' },
+            { id: 3, mesa: 'Mesa 2', cliente: 'Brandon', hora: '11:50', items: ['Piña Colada', 'Cerveza'], total: 95.00, estado: 'completado' }
+        ],
+        nuevo_pedido: {
+            mesa: '',
+            cliente: '',
+            hora: '',
+            items: [],
+            showModal: false,
+            editIndex: null
+        },
+        productos: [
+            { id: 1, nombre: 'Mojito', precio: 80.00, categoria: 'coctel' },
+            { id: 2, nombre: 'Cuba Libre', precio: 70.00, categoria: 'coctel' },
+            { id: 3, nombre: 'Margarita', precio: 90.00, categoria: 'coctel' },
+            { id: 4, nombre: 'Cerveza', precio: 45.00, categoria: 'bebida' },
+            { id: 5, nombre: 'Nachos', precio: 120.00, categoria: 'comida' }
+        ],
+        carrito: [],
+        deleteConfirm: { show: false, index: null, pedidoId: null, pedidoCliente: '', pedidoMesa: '' }
+    }">
+        <!-- Navbar -->
+        <nav class="navbar mb-8 px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <button @click="isOpen = !isOpen" class="text-gray-500 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    <h2 class="ml-4 text-xl font-semibold text-gray-800">Pedidos</h2>
+                </div>
+                <button @click="nuevo_pedido.showModal = true; nuevo_pedido.hora = new Date().toLocaleTimeString(); nuevo_pedido.editIndex = null; nuevo_pedido.mesa = ''; nuevo_pedido.cliente = ''; carrito = [];" class="btn-primary">
+                    Nuevo Pedido
+                </button>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <main class="container mx-auto">
+            <!-- Filtros -->
+            <div class="mb-6 flex items-center space-x-4">
+                <div class="relative">
+                    <select class="form-input pr-10">
+                        <option value="">Todos los estados</option>
+                        <option value="pendiente">Pendientes</option>
+                        <option value="preparando">En preparación</option>
+                        <option value="completado">Completados</option>
+                    </select>
+                </div>
+                <div class="relative flex-1">
+                    <input type="search" placeholder="Buscar pedidos..." class="form-input pl-10">
+                    <svg class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Lista de Pedidos -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <template x-for="(pedido, index) in pedidos" :key="pedido.id">
+                    <div class="card hover-scale">
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-800" x-text="pedido.mesa"></h3>
+                                    <p class="text-sm text-gray-500" x-text="'Pedido #' + pedido.id"></p>
+                                    <p class="text-sm text-gray-500">Cliente: <span x-text="pedido.cliente"></span></p>
+                                    <p class="text-sm text-gray-500">Hora: <span x-text="pedido.hora"></span></p>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-500">Estado</label>
+                                    <select x-model="pedido.estado" class="form-input">
+                                        <option value="pendiente">pendiente</option>
+                                        <option value="preparando">preparando</option>
+                                        <option value="completado">completado</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-2 mb-4">
+                                <template x-for="item in pedido.items" :key="item">
+                                    <p class="text-gray-600" x-text="item"></p>
+                                </template>
+                            </div>
+                            
+                            <div class="flex justify-between items-center pt-4 border-t border-gray-200">
+                                <p class="font-semibold text-gray-800" x-text="'$' + pedido.total.toFixed(2)"></p>
+                                <div class="space-x-2">
+                                    <button class="btn-secondary" @click="nuevo_pedido.mesa = pedido.mesa; nuevo_pedido.cliente = pedido.cliente; nuevo_pedido.hora = pedido.hora; carrito = pedido.items.map(name => productos.find(p => p.nombre === name) || { nombre: name, precio: 0 }); nuevo_pedido.editIndex = index; nuevo_pedido.showModal = true">Editar</button>
+                                    <button class="btn-primary">Ver Detalles</button>
+                                    <button x-show="pedido.estado === 'completado'" class="btn-secondary" @click="deleteConfirm.show = true; deleteConfirm.index = index; deleteConfirm.pedidoId = pedido.id; deleteConfirm.pedidoCliente = pedido.cliente; deleteConfirm.pedidoMesa = pedido.mesa">Eliminar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </main>
+
+        <!-- Modal Nuevo Pedido -->
+        <div x-show="nuevo_pedido.showModal" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+            <div class="modal-backdrop" x-show="nuevo_pedido.showModal" @click="nuevo_pedido.showModal = false"></div>
+            <div class="flex items-center justify-center min-h-screen p-4">
+                <div class="modal-container" @click.away="nuevo_pedido.showModal = false">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-medium text-gray-900">Nuevo Pedido</h3>
+                            <button @click="nuevo_pedido.showModal = false; nuevo_pedido.editIndex = null; carrito = [];" class="text-white hover:text-white">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Mesa</label>
+                            <select x-model="nuevo_pedido.mesa" class="form-input mt-1">
+                                <option value="">Seleccione una mesa</option>
+                                <option value="Mesa 1">Mesa 1</option>
+                                <option value="Mesa 2">Mesa 2</option>
+                                <option value="Mesa 3">Mesa 3</option>
+                                <option value="Mesa 4">Mesa 4</option>
+                                <option value="Barra Principal">Barra</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Cliente</label>
+                            <input x-model="nuevo_pedido.cliente" type="text" placeholder="Nombre del cliente" class="form-input mt-1">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Hora</label>
+                            <input x-model="nuevo_pedido.hora" type="time" class="form-input mt-1">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Productos</label>
+                            <div class="grid grid-cols-2 gap-4 mt-2">
+                                <template x-for="producto in productos" :key="producto.id">
+                                    <button 
+                                        @click="carrito.push(producto)"
+                                        class="p-3 border rounded-lg text-left hover:bg-gray-50"
+                                    >
+                                        <div class="font-medium" x-text="producto.nombre"></div>
+                                        <div class="text-sm text-gray-500" x-text="'$' + producto.precio.toFixed(2)"></div>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h4 class="font-medium text-gray-700 mb-2">Carrito</h4>
+                            <div class="space-y-2">
+                                <template x-for="(item, index) in carrito" :key="index">
+                                    <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                                        <span x-text="item.nombre"></span>
+                                        <div class="flex items-center space-x-2">
+                                            <span x-text="'$' + item.precio.toFixed(2)"></span>
+                                            <button @click="carrito.splice(index, 1)" class="text-red-600 hover:text-red-800">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center pt-4 border-t border-gray-200">
+                            <div>
+                                <span class="text-gray-600">Total:</span>
+                                <span class="font-semibold text-gray-900 ml-2" x-text="'$' + carrito.reduce((sum, item) => sum + item.precio, 0).toFixed(2)"></span>
+                            </div>
+                            <div class="space-x-3">
+                                <button @click="nuevo_pedido.showModal = false; nuevo_pedido.editIndex = null; carrito = [];" class="btn-secondary">Cancelar</button>
+                                <button
+                                    @click="
+                                        if (nuevo_pedido.editIndex !== null) {
+                                            // Guardar cambios en un pedido existente
+                                            pedidos[nuevo_pedido.editIndex].mesa = nuevo_pedido.mesa;
+                                            pedidos[nuevo_pedido.editIndex].cliente = nuevo_pedido.cliente || 'Cliente';
+                                            pedidos[nuevo_pedido.editIndex].hora = nuevo_pedido.hora || new Date().toLocaleTimeString();
+                                            pedidos[nuevo_pedido.editIndex].items = carrito.map(item => item.nombre);
+                                            pedidos[nuevo_pedido.editIndex].total = carrito.reduce((sum, item) => sum + item.precio, 0);
+                                            // opcional: mantener estado
+                                            nuevo_pedido.editIndex = null;
+                                        } else {
+                                            pedidos.push({
+                                                id: pedidos.length + 1,
+                                                mesa: nuevo_pedido.mesa,
+                                                cliente: nuevo_pedido.cliente || 'Cliente',
+                                                hora: nuevo_pedido.hora || new Date().toLocaleTimeString(),
+                                                items: carrito.map(item => item.nombre),
+                                                total: carrito.reduce((sum, item) => sum + item.precio, 0),
+                                                estado: 'pendiente'
+                                            });
+                                        }
+                                        nuevo_pedido.mesa = '';
+                                        nuevo_pedido.cliente = '';
+                                        nuevo_pedido.hora = '';
+                                        carrito = [];
+                                        nuevo_pedido.showModal = false;
+                                    "
+                                    class="btn-primary"
+                                    :disabled="!nuevo_pedido.mesa || carrito.length === 0"
+                                >
+                                    <span x-text="nuevo_pedido.editIndex !== null ? 'Guardar cambios' : 'Crear Pedido'"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Modal Confirmación Eliminar Pedido -->
+        <div x-show="deleteConfirm.show" class="fixed inset-0 z-60 overflow-y-auto" style="display: none;">
+            <div class="modal-backdrop" x-show="deleteConfirm.show" @click="deleteConfirm.show = false"></div>
+            <div class="flex items-center justify-center min-h-screen p-4">
+                <div class="modal-container p-6" @click.away="deleteConfirm.show = false">
+                    <div class="mb-4">
+                        <h3 class="text-lg font-medium">Confirmar eliminación</h3>
+                        <p class="text-sm text-gray-400 mt-2">¿Eliminar pedido <strong>#<span x-text="deleteConfirm.pedidoId"></span></strong> — <span x-text="deleteConfirm.pedidoCliente"></span> (<span x-text="deleteConfirm.pedidoMesa"></span>)?</p>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button class="btn-secondary" @click="deleteConfirm.show = false">Cancelar</button>
+                        <button class="btn-primary" @click="pedidos.splice(deleteConfirm.index, 1); deleteConfirm.show = false; deleteConfirm.index = null;">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

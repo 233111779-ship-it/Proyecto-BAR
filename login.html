@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Bar POS System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+    <div class="max-w-md w-full mx-4">
+        <div class="bg-white rounded-lg shadow-lg p-8">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-900">Bar</h1>
+                <p class="text-gray-500 mt-2">Iniciar Sesión</p>
+            </div>
+
+            <form x-data="{
+                email: '',
+                password: '',
+                role: 'admin',
+                error: '',
+                loading: false,
+                submit() {
+                    this.loading = true;
+                    // Aquí iría la lógica de autenticación
+                    setTimeout(() => {
+                        if (this.email && this.password) {
+                            window.location.href = 'dashboard.html';
+                        } else {
+                            this.error = 'Por favor complete todos los campos';
+                        }
+                        this.loading = false;
+                    }, 1000);
+                }
+            }" @submit.prevent="submit">
+                <!-- Role Selection -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2">Rol</label>
+                    <div class="grid grid-cols-3 gap-4">
+                        <button type="button" @click="role = 'admin'" :class="{'bg-indigo-600 text-white': role === 'admin', 'bg-gray-100 text-gray-700': role !== 'admin'}" class="py-2 px-4 rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            Admin
+                        </button>
+                        <button type="button" @click="role = 'cajero'" :class="{'bg-indigo-600 text-white': role === 'cajero', 'bg-gray-100 text-gray-700': role !== 'cajero'}" class="py-2 px-4 rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            Cajero
+                        </button>
+                        <button type="button" @click="role = 'cocinero'" :class="{'bg-indigo-600 text-white': role === 'cocinero', 'bg-gray-100 text-gray-700': role !== 'cocinero'}" class="py-2 px-4 rounded-md text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            Cocinero
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Email Input -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="email">
+                        Correo Electrónico
+                    </label>
+                    <input x-model="email" class="form-input" id="email" type="email" placeholder="correo@ejemplo.com" required>
+                </div>
+
+                <!-- Password Input -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="password">
+                        Contraseña
+                    </label>
+                    <input x-model="password" class="form-input" id="password" type="password" placeholder="••••••••" required>
+                </div>
+
+                <!-- Error Message -->
+                <div x-show="error" class="mb-4 text-sm text-red-600" x-text="error"></div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full btn-primary" :class="{ 'opacity-75 cursor-not-allowed': loading }" :disabled="loading">
+                    <template x-if="loading">
+                        <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                    </template>
+                    <span x-text="loading ? 'Iniciando sesión...' : 'Iniciar Sesión'"></span>
+                </button>
+
+                <div class="mt-4 text-center text-sm">
+                    <a href="#" class="text-indigo-600 hover:text-indigo-500">¿Olvidaste tu contraseña?</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

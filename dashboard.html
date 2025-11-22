@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Bar POS System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-100">
+    <!-- Sidebar -->
+    <div class="sidebar" x-data="{ isOpen: true }">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold text-white">Bar POS</h1>
+        </div>
+        <nav class="mt-6">
+            <div class="px-4 py-2">
+                <a href="dashboard.html" class="flex items-center px-4 py-2 bg-gray-700 text-white rounded-md">
+                    <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    Dashboard
+                </a>
+                <!-- Otros enlaces del sidebar como en base.html -->
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="ml-64 p-8">
+        <!-- Navbar -->
+        <nav class="navbar mb-8 px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <button @click="isOpen = !isOpen" class="text-gray-500 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    <h2 class="ml-4 text-xl font-semibold text-gray-800">Dashboard</h2>
+                </div>
+                <!-- Perfil de usuario como en base.html -->
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <main class="container mx-auto" x-data="{
+            stats: {
+                ventas_hoy: 1250.00,
+                pedidos_pendientes: 5,
+                productos_bajos: 3,
+                cocteles_populares: 8
+            },
+            ultimos_pedidos: [
+                { id: 1, mesa: 'Mesa 1', total: 150.00, estado: 'pendiente' },
+                { id: 2, mesa: 'Mesa 3', total: 280.50, estado: 'preparando' },
+                { id: 3, mesa: 'Mesa 2', total: 95.00, estado: 'completado' }
+            ]
+        }">
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Ventas de Hoy</h3>
+                    <p class="text-3xl font-bold text-indigo-600" x-text="'$' + stats.ventas_hoy.toFixed(2)"></p>
+                    <p class="text-sm text-gray-500 mt-2">+12% vs ayer</p>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Pedidos Pendientes</h3>
+                    <p class="text-3xl font-bold text-yellow-600" x-text="stats.pedidos_pendientes"></p>
+                    <p class="text-sm text-gray-500 mt-2">Necesitan atención</p>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Productos Bajos</h3>
+                    <p class="text-3xl font-bold text-red-600" x-text="stats.productos_bajos"></p>
+                    <p class="text-sm text-gray-500 mt-2">Requieren reposición</p>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-2">Cocteles Populares</h3>
+                    <p class="text-3xl font-bold text-green-600" x-text="stats.cocteles_populares"></p>
+                    <p class="text-sm text-gray-500 mt-2">Esta semana</p>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="card">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Últimos Pedidos</h3>
+                    <div class="overflow-x-auto">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Mesa</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template x-for="pedido in ultimos_pedidos" :key="pedido.id">
+                                    <tr>
+                                        <td x-text="'#' + pedido.id"></td>
+                                        <td x-text="pedido.mesa"></td>
+                                        <td x-text="'$' + pedido.total.toFixed(2)"></td>
+                                        <td>
+                                            <span :class="{
+                                                'badge badge-warning': pedido.estado === 'pendiente',
+                                                'badge badge-info': pedido.estado === 'preparando',
+                                                'badge badge-success': pedido.estado === 'completado'
+                                            }" x-text="pedido.estado"></span>
+                                        </td>
+                                        <td>
+                                            <button class="text-indigo-600 hover:text-indigo-900">Ver detalles</button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

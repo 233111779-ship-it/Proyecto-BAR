@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cocteles - Bar POS System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-100">
+    <!-- Sidebar -->
+    <div class="sidebar" x-data="{ isOpen: true }">
+        <!-- Contenido del sidebar -->
+    </div>
+
+    <!-- Main Content -->
+    <div class="ml-64 p-8" x-data="{
+        cocteles: [
+            { 
+                id: 1, 
+                nombre: 'Mojito', 
+                precio: 80.00, 
+                ingredientes: [
+                    { nombre: 'Ron', cantidad: '60ml' },
+                    { nombre: 'Limón', cantidad: '1 unidad' },
+                    { nombre: 'Azúcar', cantidad: '2 cdas' },
+                    { nombre: 'Hierbabuena', cantidad: '5 hojas' },
+                    { nombre: 'Agua mineral', cantidad: '120ml' }
+                ],
+                descripcion: 'Coctel refrescante a base de ron y hierbabuena',
+                imagen: 'https://via.placeholder.com/150'
+            },
+            { 
+                id: 2, 
+                nombre: 'Margarita', 
+                precio: 90.00, 
+                ingredientes: [
+                    { nombre: 'Tequila', cantidad: '60ml' },
+                    { nombre: 'Triple sec', cantidad: '30ml' },
+                    { nombre: 'Jugo de limón', cantidad: '30ml' }
+                ],
+                descripcion: 'Clásico coctel mexicano a base de tequila',
+                imagen: 'https://via.placeholder.com/150'
+            }
+        ],
+        productos: [
+            { id: 1, nombre: 'Ron', categoria: 'Licores' },
+            { id: 2, nombre: 'Tequila', categoria: 'Licores' },
+            { id: 3, nombre: 'Triple sec', categoria: 'Licores' },
+            { id: 4, nombre: 'Limón', categoria: 'Frutas' },
+            { id: 5, nombre: 'Hierbabuena', categoria: 'Hierbas' }
+        ],
+        showModal: false,
+        coctelEditando: null,
+        nuevoCoctel: {
+            nombre: '',
+            precio: '',
+            ingredientes: [],
+            descripcion: '',
+            imagen: 'https://via.placeholder.com/150'
+        },
+        nuevoIngrediente: {
+            nombre: '',
+            cantidad: ''
+        },
+        resetForm() {
+            this.nuevoCoctel = {
+                nombre: '',
+                precio: '',
+                ingredientes: [],
+                descripcion: '',
+                imagen: 'https://via.placeholder.com/150'
+            };
+            this.coctelEditando = null;
+        },
+        agregarIngrediente() {
+            if (this.nuevoIngrediente.nombre && this.nuevoIngrediente.cantidad) {
+                this.nuevoCoctel.ingredientes.push({...this.nuevoIngrediente});
+                this.nuevoIngrediente.nombre = '';
+                this.nuevoIngrediente.cantidad = '';
+            }
+        },
+        editarCoctel(coctel) {
+            this.coctelEditando = coctel.id;
+            this.nuevoCoctel = {...coctel};
+            this.showModal = true;
+        },
+        guardarCoctel() {
+            if (this.coctelEditando) {
+                const index = this.cocteles.findIndex(c => c.id === this.coctelEditando);
+                if (index !== -1) {
+                    this.cocteles[index] = {...this.nuevoCoctel, id: this.coctelEditando};
+                }
+            } else {
+                this.cocteles.push({
+                    id: this.cocteles.length + 1,
+                    ...this.nuevoCoctel
+                });
+            }
+            this.showModal = false;
+            this.resetForm();
+        },
+        eliminarCoctel(id) {
+            if (confirm('¿Está seguro de eliminar este coctel?')) {
+                this.cocteles = this.cocteles.filter(c => c.id !== id);
+            }
+        }
+    }">
+        <!-- Navbar -->
+        <nav class="navbar mb-8 px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <button @click="isOpen = !isOpen" class="text-gray-500 hover:text-gray-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    <h2 class="ml-4 text-xl font-semibold text-gray-800">Cocteles</h2>
+                </div>
+                <button @click="showModal = true; resetForm()" class="btn-primary">
+                    Nuevo Coctel
+                </button>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <main class="container mx-auto">
+            <!-- Grid de Cocteles -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <template x-for="coctel in cocteles" :key="coctel.id">
+                    <div class="card hover-scale">
+                        <img :src="coctel.imagen" :alt="coctel.nombre" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-800" x-text="coctel.nombre"></h3>
+                                    <p class="text-sm text-gray-500" x-text="'$' + coctel.precio.toFixed(2)"></p>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button @click="editarCoctel(coctel)" class="text-indigo-600 hover:text-indigo-900">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                    </button>
+                                    <button @click="eliminarCoctel(coctel.id)" class="text-red-600 hover:text-red-900">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <p class="text-gray-600 mb-4" x-text="coctel.descripcion"></p>
+                            
+                            <div class="space-y-2">
+                                <h4 class="font-medium text-gray-700">Ingredientes:</h4>
+                                <ul class="list-disc list-inside text-gray-600">
+                                    <template x-for="ingrediente in coctel.ingredientes" :key="ingrediente.nombre">
+                                        <li>
+                                            <span x-text="ingrediente.nombre"></span>
+                                            <span class="text-gray-500" x-text="' - ' + ingrediente.cantidad"></span>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </main>
+
+        <!-- Modal Coctel -->
+        <div x-show="showModal" class="fixed inset-0 z-50 overflow-y-auto" style="display: none;">
+            <div class="modal-backdrop" x-show="showModal" @click="showModal = false"></div>
+            <div class="flex items-center justify-center min-h-screen p-4">
+                <div class="modal-container" @click.away="showModal = false">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-medium text-gray-900" x-text="coctelEditando ? 'Editar Coctel' : 'Nuevo Coctel'"></h3>
+                            <button @click="showModal = false" class="text-gray-400 hover:text-gray-500">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <form @submit.prevent="guardarCoctel">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Nombre</label>
+                                    <input type="text" x-model="nuevoCoctel.nombre" class="form-input mt-1" required>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Precio</label>
+                                    <input type="number" step="0.01" x-model="nuevoCoctel.precio" class="form-input mt-1" required>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Descripción</label>
+                                    <textarea x-model="nuevoCoctel.descripcion" class="form-input mt-1" rows="3" required></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700">Ingredientes</label>
+                                    <div class="mt-2 space-y-3">
+                                        <template x-for="(ingrediente, index) in nuevoCoctel.ingredientes" :key="index">
+                                            <div class="flex items-center space-x-2">
+                                                <span x-text="ingrediente.nombre + ' - ' + ingrediente.cantidad"></span>
+                                                <button type="button" @click="nuevoCoctel.ingredientes.splice(index, 1)" class="text-red-600 hover:text-red-900">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                        </template>
+
+                                        <div class="flex space-x-2">
+                                            <select x-model="nuevoIngrediente.nombre" class="form-input">
+                                                <option value="">Seleccione un ingrediente</option>
+                                                <template x-for="producto in productos" :key="producto.id">
+                                                    <option :value="producto.nombre" x-text="producto.nombre"></option>
+                                                </template>
+                                            </select>
+                                            <input type="text" x-model="nuevoIngrediente.cantidad" placeholder="Cantidad" class="form-input">
+                                            <button type="button" @click="agregarIngrediente" class="btn-secondary">Agregar</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-6 flex justify-end space-x-3">
+                                <button type="button" @click="showModal = false" class="btn-secondary">
+                                    Cancelar
+                                </button>
+                                <button type="submit" class="btn-primary">
+                                    Guardar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
